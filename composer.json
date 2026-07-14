@@ -1,0 +1,12 @@
+{
+    "require": {
+        "php": ">=8.3",
+        "phpmailer/phpmailer": "^6.9",
+        "dompdf/dompdf": "^3.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}

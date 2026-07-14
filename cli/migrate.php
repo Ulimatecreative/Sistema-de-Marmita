@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'){fwrite(STDERR,"Este comando só pode ser executado pela CLI.\n");exit(1);}
+require dirname(__DIR__).'/config/config.php';require dirname(__DIR__).'/config/database.php';require dirname(__DIR__).'/app/MigrationRunner.php';
+$command=strtolower((string)($argv[1]??'status'));$runner=new MigrationRunner(db(),BASE_PATH.'/database');
+try{if($command==='status'){foreach($runner->status() as $migration)echo sprintf("[%s] %03d %s%s\n",strtoupper($migration['state']),$migration['version'],$migration['filename'],$migration['applied_at']?' - '.$migration['applied_at']:'');}elseif($command==='baseline'){$marked=$runner->baseline();echo $marked?'Baseline registrado: '.implode(', ',$marked)."\n":"Nenhuma migração nova para registrar no baseline.\n";}elseif($command==='migrate'){$executed=$runner->migrate();if(!$executed){echo "Nenhuma migração pendente.\n";}else{foreach($executed as $migration)echo sprintf("Aplicada: %s (%.3f ms)\n",$migration['filename'],$migration['execution_time_ms']);}}else{fwrite(STDERR,"Uso: php cli/migrate.php [status|baseline|migrate]\n");exit(2);}}catch(Throwable $e){fwrite(STDERR,"ERRO: ".$e->getMessage()."\n");exit(1);}

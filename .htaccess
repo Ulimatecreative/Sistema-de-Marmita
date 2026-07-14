@@ -1,0 +1,7 @@
+Options -Indexes
+
+<FilesMatch "^(\.env|composer\.(json|lock)|AGENTS\.md)$">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 404 ^/(?:storage|vendor|config|controllers|models|app|database|install|cli)(?:/|$)

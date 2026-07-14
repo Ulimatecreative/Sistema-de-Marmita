@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+
+final class ProductController
+{
+    public function __construct(private Product $products) {}
+    public function index(): void { require_admin(); $search=trim((string)($_GET['q']??'')); $limit=list_limit($_GET['limit']??20); $products=$this->products->all($search,$limit); render('products/index',compact('products','search','limit')); }
+    public function form(): void { require_admin(); $id=isset($_GET['id'])?(int)$_GET['id']:null; $product=$id?$this->products->find($id):null; if($id&&!$product){flash('error','Produto não encontrado.');redirect('produtos');} render('products/form',compact('product')); }
+    public function save(): void { require_admin(); if($_SERVER['REQUEST_METHOD']!=='POST'||!verify_csrf($_POST['_csrf']??null)){flash('error','Requisição inválida ou sessão expirada.');redirect('produtos');} $name=trim((string)($_POST['name']??''));$price=str_replace(',','.',trim((string)($_POST['price']??'')));$category=trim((string)($_POST['category']??'')); if($name===''||$category===''||!is_numeric($price)||(float)$price<0){flash('error','Informe nome, categoria e um preço válido.');redirect(!empty($_POST['id'])?'produtos/editar?id='.(int)$_POST['id']:'produtos/novo');} $keys=$_POST['spec_key']??[];$values=$_POST['spec_value']??[];$specifications=[];foreach($keys as $index=>$key){$key=trim((string)$key);$value=trim((string)($values[$index]??''));if($key!==''||$value!=='')$specifications[]=['key'=>$key,'value'=>$value];} $data=['name'=>$name,'price'=>number_format((float)$price,2,'.',''),'category'=>$category,'active'=>isset($_POST['active'])?1:0,'description'=>trim((string)($_POST['description']??'')),'specifications'=>json_encode($specifications,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)];try{$this->products->save($data,!empty($_POST['id'])?(int)$_POST['id']:null);flash('success','Produto salvo com sucesso.');}catch(PDOException){flash('error','Não foi possível salvar o produto.');}redirect('produtos'); }
+    public function toggle(): void { require_admin(); if($_SERVER['REQUEST_METHOD']==='POST'&&verify_csrf($_POST['_csrf']??null)){$this->products->toggleActive((int)($_POST['id']??0));flash('success','Status do produto atualizado.');}else flash('error','Requisição inválida.');redirect('produtos'); }
+}

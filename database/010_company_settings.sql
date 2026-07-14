@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS company_settings (
+    id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+    company_name VARCHAR(150) NOT NULL,
+    logo_path VARCHAR(255) NULL,
+    phone VARCHAR(30) NULL,
+    email VARCHAR(150) NULL,
+    address VARCHAR(255) NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+INSERT INTO company_settings (id, company_name) VALUES (1, 'Sistema Marmita') ON DUPLICATE KEY UPDATE id=id;

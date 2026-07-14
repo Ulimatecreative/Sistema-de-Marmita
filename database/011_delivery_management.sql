@@ -1,0 +1,12 @@
+SET @has_delivery_person := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='orders' AND column_name='delivery_person');
+SET @sql := IF(@has_delivery_person=0, 'ALTER TABLE orders ADD COLUMN delivery_person VARCHAR(120) NULL AFTER notes', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @has_delivery_started := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='orders' AND column_name='delivery_started_at');
+SET @sql := IF(@has_delivery_started=0, 'ALTER TABLE orders ADD COLUMN delivery_started_at DATETIME NULL AFTER delivery_person', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @has_delivery_finished := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='orders' AND column_name='delivery_finished_at');
+SET @sql := IF(@has_delivery_finished=0, 'ALTER TABLE orders ADD COLUMN delivery_finished_at DATETIME NULL AFTER delivery_started_at', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @has_delivery_notes := (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='orders' AND column_name='delivery_notes');
+SET @sql := IF(@has_delivery_notes=0, 'ALTER TABLE orders ADD COLUMN delivery_notes VARCHAR(255) NULL AFTER delivery_finished_at', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
